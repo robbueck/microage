@@ -51,20 +51,28 @@ study_names <- set_list[[merged_set]]
 names(study_names) <- study_names
 # load phyloseq objects
 ps_list <- lapply(study_names, function(x){readRDS(list.files(paste("/fast/AG_Forslund/rob/mm_index/study_data", x, sep = "/"),
-                                                   pattern =  "phyloseq.*\\d\\.rds",
-                                                   full.names = T))})
-# lapply(study_names, function(x){list.files(paste("../study_data", x, sep = "/"),
-#                                                    pattern =  "phyloseq.*\\.rds",
-#                                                    full.names = T)})
+                                                              pattern =  "phyloseq.*\\d\\.rds",
+                                                              full.names = T) %>% grep("_144", ., 
+                                                                                       value = T, 
+                                                                                       invert = T))})
+ps_list_144 <- lapply(study_names, function(x){readRDS(list.files(paste("/fast/AG_Forslund/rob/mm_index/study_data", x, sep = "/"),
+                                                              pattern =  "phyloseq.*\\d\\.rds",
+                                                              full.names = T) %>% grep("_144", ., 
+                                                                                       value = T, 
+                                                                                       invert = F))})
+
 ps_list <- lapply(study_names, function(x) {ps_list[[x]]@phy_tree <- NULL; return(ps_list[[x]])})
+ps_list_144 <- lapply(study_names, function(x) {ps_list_144[[x]]@phy_tree <- NULL; return(ps_list_144[[x]])})
 lapply(ps_list, function(x) {x %>% tax_table() %>% nrow()}) %>% unlist %>% sum() # total taxa number
 lapply(ps_list, function(x) {x %>% sample_data() %>% nrow()}) %>% unlist %>% sum() # total samples number
 
 # get ASV level richness
 ps_list_asv_div <- lapply(ps_list, add_asv_alpha_div)
+ps_list_144_asv_div <- lapply(ps_list_144, add_asv_alpha_div)
 # change ASV names to be compatible with BLAST output
 ps_list_names <- lapply(ps_list_asv_div, function(x){taxa_names(x) <- paste0(unique(x@sam_data$study), "_", taxa_names(x)); return(x)})
-rm(ps_list, ps_list_asv_div)
+ps_list_144_names <- lapply(ps_list_144_asv_div, function(x){taxa_names(x) <- paste0(unique(x@sam_data$study), "_", taxa_names(x)); return(x)})
+rm(ps_list, ps_list_144, ps_list_asv_div, ps_list_144_asv_div)
 options(future.globals.maxSize = 25000 * 1024^2)
 
 # data.frame(second_names = test_names, first_names = taxa_names(test)) %>% View()
@@ -75,12 +83,17 @@ print(names(ps_list_names)) %>% sort
 # to perform a merging based on clustering ASVs from different sources, see ?merge_multiple_clusters
 if(merging_step){
   ps_list_genus <- lapply(ps_list_names, function(x) subset_taxa(x, genus != "Mitochondria") %>% aggregate_taxa(., level = "genus"))
+  ps_list_144_genus <- lapply(ps_list_144_names, function(x) subset_taxa(x, genus != "Mitochondria") %>% aggregate_taxa(., level = "genus"))
   ps_list_family <- lapply(ps_list_names, function(x) subset_taxa(x, genus != "Mitochondria") %>% aggregate_taxa(., level = "family"))
   ps_list_class <- lapply(ps_list_names, function(x) subset_taxa(x, genus != "Mitochondria") %>% aggregate_taxa(., level = "class"))
   final_ps_genus <- merge_multiple_clusters(ps_list = ps_list_genus,
-                                             consensus_seq = F,
-                                             cores = n_cores,
-                                             simple_merge = T)
+                                            consensus_seq = F,
+                                            cores = n_cores,
+                                            simple_merge = T)
+  final_ps_144_genus <- merge_multiple_clusters(ps_list = ps_list_144_genus,
+                                            consensus_seq = F,
+                                            cores = n_cores,
+                                            simple_merge = T)
   final_ps_family <- merge_multiple_clusters(ps_list = ps_list_family,
                                             consensus_seq = F,
                                             cores = n_cores,
@@ -90,10 +103,12 @@ if(merging_step){
                                              cores = n_cores,
                                              simple_merge = T)
   saveRDS(final_ps_genus, paste0("../data/", merged_set, "_phyloseq_raw_genus.rds"))
+  saveRDS(final_ps_144_genus, paste0("../data/", merged_set, "_phyloseq_raw_genus_144.rds"))
   saveRDS(final_ps_family, paste0("../data/", merged_set, "_phyloseq_raw_family.rds"))
   saveRDS(final_ps_class, paste0("../data/", merged_set, "_phyloseq_raw_class.rds"))
 } else {
   final_ps_genus <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_genus.rds"))
+  final_ps_144_genus <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_genus_144.rds"))
   final_ps_family <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_family.rds"))
   final_ps_class <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_class.rds"))
 }
@@ -172,6 +187,37 @@ end_time <- Sys.time()
 print("Total time for rarecurve step:")
 print(end_time - start_time)
 
+# also add cutoffs for SILVA 144:
+sample_data(final_ps_144_genus)$sample_sum <- sample_sums(final_ps_144_genus)
+sample_data(final_ps_144_genus) <- sample_data(final_ps_144_genus) %>%
+  data.frame %>%
+  mutate(age_cat = cut(age, breaks=c(-1, 7, 30, 60, 180, 365, 730, Inf),
+                       labels=c("0-7", "7-30", "30-60", "60-180", "180-365", "365-730", "over 730")),
+         cutoff = case_when(study == "blanton_2016" ~ 5000,
+                            study == "bockulich_2016" ~ 2500,
+                            study == "vatanen_2018" ~ 2500,
+                            study == "roswall_2021" ~ 5000,
+                            study == "hill_2017" ~ 5000,
+                            study == "sprockett_2020" ~ 5000,
+                            study == "pannaraj_2017" ~ 1000,
+                            study == "lim_2015" ~ 2500,
+                            study == "subramanian_2014" ~ 700,
+                            study == "wampach_2018" ~ 2000,
+                            study == "gehrig_2019" ~ 2000,
+                            study == "kristensen_2020" ~ 2500,
+                            study == "stokholm_2018" ~ 2000,
+                            study == "raman_2019" ~ 2500,
+                            study == "reyman_2019" ~ 5000,
+                            study == "kamngona_2019" ~ 5000,
+                            study == "kortekangas_2020" ~ 5000,
+                            study == "muinck_2018" ~ 10000,
+                            study == "beller_2021" ~ 2500,
+                            study == "bender_2016" ~ 5000,
+                            study == "davis_2017" ~ 2500,
+                            study == "morandini_2023" ~ 2000)) %>%
+  sample_data()
+
+
 
 p1 <- ggplot(raredat %>% filter(study %in% c("raman_2019", "pannaraj_2017"))) +
   theme_bw() +
@@ -207,11 +253,14 @@ gc()
 # filter samples after rarefaction analysis
 # filter criteria for each study: wampach_2018: 5.000, the rest 10.000, hill_2017: 15.00
 final_ps_genus <- final_ps_genus %>% subset_samples(sample_sum >= cutoff)
+final_ps_144_genus <- final_ps_144_genus %>% subset_samples(sample_sum >= cutoff)
 final_ps_family <- final_ps_family %>% subset_samples(sample_sum >= cutoff)
 
 # remove missing values:
 final_ps_genus <- final_ps_genus %>% subset_samples(!is.na(age))
+final_ps_144_genus <- final_ps_144_genus %>% subset_samples(!is.na(age))
 final_ps_family <- final_ps_family %>% subset_samples(!is.na(age))
 
 saveRDS(final_ps_genus, paste0("../data/", merged_set, "_phyloseq_rf_filter_genus.rds"))
+saveRDS(final_ps_144_genus, paste0("../data/", merged_set, "_phyloseq_rf_filter_genus.rds"))
 saveRDS(final_ps_family, paste0("../data/", merged_set, "_phyloseq_rf_filter_family.rds"))

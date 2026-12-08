@@ -13,9 +13,7 @@ library("phangorn")
 library("picante")
 library("btools")
 library("microbiome")
-library("umap")
 library("gridExtra")
-library("Rtsne")
 library("RColorBrewer")
 
 
@@ -27,8 +25,9 @@ filter_step <- F
 error_and_asv_step <- F
 remove_chimeras_step <- F
 id_taxa_step <- F
+id_taxa_144_step <- F
 tree_step <- F
-phyloseq_step <- T
+phyloseq_step <- F
 
 
 # load metadata
@@ -215,23 +214,13 @@ time_silva <- end.time_silva - start.time_silva
 
 taxa <- taxa_to_matrix(ids)
 
-start.time_gtdb <- Sys.time()
-if(id_taxa_step) {
-  load("/fast/AG_Forslund/rob/references/GTDB_r207-mod_April2022/GTDB_r207-mod_April2022.RData") # CHANGE TO THE PATH OF YOUR TRAINING SET
-  ids_gtdb <- IdTaxa(dna, trainingSet, processors=10, verbose=FALSE)
-  saveRDS(ids_gtdb, "dada2/taxa_ids_GTDB.rds")
+# run ID taxa with dada2 function on SILVA vs 144
+if(id_taxa_144_step) {
+  taxa_144 <- assignTaxonomy(st.all.nochim, "silva_nr99_v144_toGenus_trainset.fa.gz")
+  saveRDS(taxa_144, "dada2/taxa_144.rds")
 } else {
-  ids_gtdb <- readRDS("dada2/taxa_ids_GTDB.rds")
+  taxa_144 <- readRDS("dada2/taxa_144.rds")
 }
-end.time_gtdb <- Sys.time()
-time_gtdb <- end.time_gtdb - start.time_gtdb
-
-taxa_gtdb <- taxa_to_matrix(ids_gtdb)
-
-taxdb_table <- t(data.frame(silva = (!is.na(taxa)) %>% colSums() / nrow(taxa),
-                            gtdb = (!is.na(taxa_gtdb)) %>% colSums() / nrow(taxa_gtdb)))
-
-
 
 print("tree step")
 if (tree_step) {
@@ -240,7 +229,6 @@ if (tree_step) {
 } else {
   tree <- readRDS("dada2/tree.rds")
 }
-
 
 # handoff to phyloseq
 library(phyloseq)
@@ -263,8 +251,8 @@ if(phyloseq_step) {
   matching_taxa <- rownames(taxa)[grepl("unclassified", taxa[,6])]
   unassigned_taxa_present_per_sample <- apply(st.all.nochim[,matching_taxa], 1, function(x) sum(x > 0))
   total_taxa_present_per_sample <- apply(st.all.nochim, 1, function(x) sum(x > 0))
-  metadata$n_unassigned_asvs_sample <- unassigned_taxa_present_per_sample
-  metadata$n_total_asvs_sample <- total_taxa_present_per_sample
+  metadata_vat$n_unassigned_asvs_sample <- unassigned_taxa_present_per_sample
+  metadata_vat$n_total_asvs_sample <- total_taxa_present_per_sample
 
   ps <- phyloseq(otu_table(st.all.nochim, taxa_are_rows=FALSE), 
                  sample_data(metadata_vat), 
@@ -273,6 +261,15 @@ if(phyloseq_step) {
   names(dna) <- taxa_names(ps)
   ps <- merge_phyloseq(ps, dna)
   taxa_names(ps) <- paste0("ASV", seq(ntaxa(ps)))
+  
+  ps_144 <- phyloseq(otu_table(st.all.nochim, taxa_are_rows=FALSE), 
+                     sample_data(metadata_vat), 
+                     tax_table(taxa_144), tree)
+  dna <- Biostrings::DNAStringSet(taxa_names(ps_144))
+  names(dna) <- taxa_names(ps_144)
+  ps_144 <- merge_phyloseq(ps_144, dna)
+  taxa_names(ps_144) <- paste0("ASV", seq(ntaxa(ps_144)))
+  
   # rarefaction for alpha diversity
   if(min(sample_sums(ps)) < 2000) {
     ps_low_counts <- ps %>% prune_samples(samples = (sample_sums(.) < 2000))
@@ -297,6 +294,8 @@ if(phyloseq_step) {
   
   # save object
   saveRDS(ps, file = "/fast/AG_Forslund/rob/studies/16S/vatanen_2018/dada2/phyloseq_vatanen_2018.rds")
+  saveRDS(ps_144, file = "/fast/AG_Forslund/rob/studies/16S/vatanen_2018/dada2/phyloseq_vatanen_2018_144.rds")
 } else {
   ps <- readRDS("/fast/AG_Forslund/rob/studies/16S/vatanen_2018/dada2/phyloseq_vatanen_2018.rds")
+  ps_144 <- readRDS("/fast/AG_Forslund/rob/studies/16S/vatanen_2018/dada2/phyloseq_vatanen_2018_144.rds")
 }
