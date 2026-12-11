@@ -82,5 +82,10 @@ prev_per_month_raref <- abundance_long_raref %>%
   ungroup()
 
 
-save(prev_per_month, prev_per_month_raref, file = "../data/prevalences.RData")
-save(ps_object_genus_comp, ps_object_genus_raref_comp, file = "../data/phyloseq_supplement.RData")
+saveRDS(prev_per_month, file = "../data/prev_per_month.rds")
+saveRDS(prev_per_month_raref, file = "../data/prev_per_month_raref.rds")
+saveRDS(ps_object_genus_comp, file = "../data/ps_object_genus_comp.rds")
+saveRDS(ps_object_genus_raref_comp, file = "../data/ps_object_genus_raref_comp.rds")
+
+
+

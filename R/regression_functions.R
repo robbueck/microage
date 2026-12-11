@@ -441,8 +441,13 @@ create_caret_df <- function(ps_object, transformation = "identity", mean_ab_cuto
     # add richness and shannon diversity to the metadata
     if(any(sample_sums(ps_object) < rf_depth)) {
       ps_low_counts <- ps_object %>% prune_samples(samples = (sample_sums(.) < rf_depth))
-      ps_object_raref <- ps_object %>% rarefy_even_depth(., sample.size = rf_depth) %>%
+      if(any(sample_sums(ps_object) > rf_depth)) {
+        ps_object_raref <- ps_object %>% rarefy_even_depth(., sample.size = rf_depth) %>%
         merge_phyloseq(.,ps_low_counts)
+      } else {
+        warning("No sample is above the rarefaction cutoff, will use raw input to calculate alpha diversity")
+        ps_object_raref <- ps_low_counts
+      }
     } else {ps_object_raref <- ps_object %>% rarefy_even_depth(., sample.size = rf_depth)}
     diversities <- estimate_richness(ps_object_raref, measures = c("Observed", "Shannon"))
     diversities <- diversities[sample_names(ps_object_trans),]
@@ -458,6 +463,7 @@ create_caret_df <- function(ps_object, transformation = "identity", mean_ab_cuto
     stop("study not in sam_data of ps_object, but required")
   }
   if(taxa_are_rows(ps_object_trans)) {
+    additional_cols <- additional_cols[additional_cols %in% colnames(metadf)]
     data_set_caret <- ps_object_trans%>%
       otu_table() %>%
       t() %>%
@@ -465,6 +471,7 @@ create_caret_df <- function(ps_object, transformation = "identity", mean_ab_cuto
       cbind(metadf[,c(additional_cols, "study", "run_accession")]) %>%
       select(-run_accession)
   } else {
+    additional_cols <- additional_cols[additional_cols %in% colnames(metadf)]
     data_set_caret <- ps_object_trans%>%
       otu_table() %>%
       data.frame() %>%

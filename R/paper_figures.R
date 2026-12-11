@@ -181,7 +181,7 @@ linetypes_1 <- c("No Raman" = "88")
 
 
 ## C: Beta div ##############
-load("../large_files/all_pcoa_genus_combined.RData")
+pcoa_aitch_genus_1 <- readRDS(file = "../large_files/pcoa_aitch_genus_1.rds")
 
 explained_var <- ((pcoa_aitch_genus_1$sdev^2/sum(pcoa_aitch_genus_1$sdev^2)) * 100) %>%
   round(.,digits = 1)
@@ -297,7 +297,7 @@ cowplot::save_plot("../figures/figure_2_combined.pdf",
 
 # Figure 3 #####################################################################
 ## A: Predicted vs true Age ######################
-load("../data/all_nested_cv_genus_no_ls.RData")
+genus_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_no_ls.rds")
 
 genus_no_ls_nested_cv_preds_noraman <- genus_no_ls_nested_cv_preds %>%
   mutate(Lifestyle = ifelse(lifestyle == "industrialized",
@@ -404,8 +404,7 @@ plot_data_no_raman <- genus_no_ls_nested_cv_preds %>%
 
 
 ## B: Lifestyle performance #######################
-load("../data/lifestyle_perfomance_genus.RData")
-
+lifestyle_lm_list_genus <- readRDS(file = "../data/lifestyle_lm_list_genus.rds")
 
 lifestyle_lm_list_genus <- lifestyle_lm_list_genus %>%
   mutate(Lifestyle = case_when(lifestyle == "industrialized" ~ "Industrialized",
@@ -416,7 +415,8 @@ lifestyle_lm_list_genus <- lifestyle_lm_list_genus %>%
                                   training_set == "non_industrialized" ~ "non-Industrialized",
                                   training_set == "combined" ~ "Combined"),
          Training_set = factor(Training_set, levels = c("non-Industrialized", "Combined", "Industrialized")))
-df_p_val_lifestyle_genus <- lifestyle_lm_list_genus %>%
+df_p_val_lifestyle_genus <- 
+  lifestyle_lm_list_genus %>%
   arrange(study) %>%
   mutate(Training_set = factor(Training_set)) %>%
   rstatix::group_by(Lifestyle) %>%
@@ -492,6 +492,7 @@ cowplot::save_plot("../figures/figure_3_combined.pdf",
 # Figure 4 ####################################################################
 
 load("../large_files/imp_shap_prev.RData")
+combined_importance_prev_lifestyles_genus <- readRDS(file = "../data/imp_prevs.rds")
 # select interesting Taxa:
 interesting_taxa <- combined_importance_prev_lifestyles_genus %>%
   filter(!is.na(importance)) %>%
@@ -855,7 +856,7 @@ class(diff_shap_cors) <- c("ggExtraPlot", class(diff_shap_cors))
 
 
 ## Prevalences ########################
-load("../data/prevalences.RData")
+prev_per_month <- readRDS(file = "../data/prev_per_month.rds")
 
 selected_taxa <- c(selected_taxa) # Bacteroides "Atopobium", "Clostridium.sensu.stricto.1", "Collinsella"
 
@@ -922,7 +923,8 @@ cowplot::save_plot("../figures/figure_5_combined.pdf",
 
 
 # Figure 6 ###########################################
-load("../data/sick_age_predictions.RData")
+all_preds_combined <- readRDS(file = "../data/all_preds_combined.rds")
+all_preds_combined_preterm <- readRDS(file = "../data/all_preds_combined_preterm.rds")## A: Malnourished only non-industrialized #####################################
 fixed_colors <- c(Industrialized = "#737125", `non-Industrialized` = "#1A97C8", Combined = "#2A2359")
 fixed_colors_sick <- fixed_colors
 names(fixed_colors_sick) <- paste0(names(fixed_colors_sick), " healthy")
@@ -1110,7 +1112,8 @@ pvals_maz_preterm <- all_preds_combined_preterm %>%
           legend.title = element_text(size = 15)))
 
 ## E: Malnurished SHAP ###############################
-load("../large_files/sick_shap_data.RData")
+shap_mdat_preterm <- readRDS(file = "../large_files/shap_mdat_preterm.rds")
+shap_mdat_mal <- readRDS(file = "../large_files/shap_mdat_mal.rds")
 pvals_svz_mal_age <- shap_mdat_mal %>%
   mutate(age_bin = floor(ceiling(age) / 30)) %>%
   group_by(display_taxon, age_bin) %>%

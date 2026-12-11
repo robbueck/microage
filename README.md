@@ -18,21 +18,24 @@ Generate count table following the example dada2-Rscript using the SILVA databas
 Using another processing pipeline like LotuS should work as well, but might introduce some bias.
 
 ### Useful files in data/:
-- industrialized model: `final_industrialized_genus.RData`
-- non-industrialized model: `final_nonindustrialized_genus.RData`
+- industrialized model: `final_industrialized_genus.rds`
+- non-industrialized model: `final_model_genus_nonindustrialized.rds`
+- combined model: `final_no_ls_genus.rds`
 - training data (also works as input data example): `all_phyloseq_raw_genus.rds`
 
 Model predictions:
-- combined model predictions (predicted age in column rf1): `all_nested_cv_genus_no_ls.RData`
-- predictions from industrialized model on industrialized data: `all_nested_cv_genus_industrialized.RData`
-- predictions from non-industrialized model on non-industrialized data: `all_nested_cv_genus_nonindustrialized.RData`
-- Cross lifestyle predictions: `inter_lifestyle_pred_genus.RData`
+- combined model predictions (predicted age in column rf1): `all_nested_cv_genus_no_ls.rds`
+- predictions from industrialized model on industrialized data: `all_nested_cv_genus_industrialized.rds`
+- predictions from non-industrialized model on non-industrialized data: `all_nested_cv_genus_nonindustrialized.rds`
+- Cross lifestyle predictions: `inter_lifestyle_pred_genus.rds`
 
 ```
 # load functions and model
 source(regression_functions.R)
-ps_all <- readRDS("../data/all_phyloseq_raw_genus.rds") # example taxonomic input profile
-load("../data/final_industrialized_genus.RData") # change here to load different models
+# example taxonomic input profile
+ps_all <- readRDS("../data/all_phyloseq_raw_genus.rds")
+# load age model, change for different models
+final_model_genus_industrialized <- readRDS("../data/final_industrialized_genus.rds")
 
 # Formatting input data from a phyloseq object
 filtered_cdf <- create_caret_df(ps_all, transformation = "compositional", only_multiple_samples = F,

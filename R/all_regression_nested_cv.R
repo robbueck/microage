@@ -93,10 +93,10 @@ if(nested_cv_family_no_ls_step){
   family_no_ls_nested_cv_preds_long <- family_no_ls_nested_cv_preds %>%
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_no_ls <- modelplots(all_results = family_no_ls_nested_cv_preds_long)
-  save(family_no_ls_nested_cv_preds,
-       file = "../data/all_nested_cv_family_no_ls.RData")
+  saveRDS(family_no_ls_nested_cv_preds,
+       file = "../data/all_nested_cv_family_no_ls.rds")
 } else {
-  load("../data/all_nested_cv_family_no_ls.RData")
+  family_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_family_no_ls.rds")
 }
 toc()
 
@@ -126,10 +126,10 @@ if(nested_cv_family_industrialized_step){
   family_industrialized_nested_cv_preds_long <- family_industrialized_nested_cv_preds %>%
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_industrialized <- modelplots(all_results = family_industrialized_nested_cv_preds_long)
-  save(family_industrialized_nested_cv_preds,
-       file = "../data/all_nested_cv_family_industrialized.RData")
+  saveRDS(family_industrialized_nested_cv_preds,
+       file = "../data/all_nested_cv_family_industrialized.rds")
 } else {
-  load("../data/all_nested_cv_family_industrialized.RData")
+  family_industrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_family_industrialized.rds")
 }
 toc()
 
@@ -160,10 +160,10 @@ if(nested_cv_family_nonindustrialized_step){
   family_nonindustrialized_nested_cv_preds_long <- family_nonindustrialized_nested_cv_preds %>%
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_nonindustrialized <- modelplots(all_results = family_nonindustrialized_nested_cv_preds_long)
-  save(family_nonindustrialized_nested_cv_preds,
-       file = "../data/all_nested_cv_family_nonindustrialized.RData")
+  saveRDS(family_nonindustrialized_nested_cv_preds,
+       file = "../data/all_nested_cv_family_nonindustrialized.rds")
 } else {
-  load("../data/all_nested_cv_family_nonindustrialized.RData")
+  family_nonindustrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_family_nonindustrialized.rds")
 }
 toc()
 
@@ -193,10 +193,10 @@ if(nested_cv_genus_no_ls_step){
   genus_no_ls_nested_cv_preds_long <- genus_no_ls_nested_cv_preds %>%
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_genus_no_ls <- modelplots(all_results = genus_no_ls_nested_cv_preds_long)
-  save(genus_no_ls_nested_cv_preds,
-       file = "../data/all_nested_cv_genus_no_ls.RData")
+  saveRDS(genus_no_ls_nested_cv_preds,
+       file = "../data/all_nested_cv_genus_no_ls.rds")
 } else {
-  load("../data/all_nested_cv_genus_no_ls.RData")
+  genus_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_no_ls.rds")
 }
 toc()
 
@@ -210,13 +210,13 @@ if(final_model_genus_no_ls_step){
   shap_out_genus_no_ls <- get_shap_long(final_model_genus_no_ls$rf1, 
                                   features = "important",
                                   test_data = genus_train_data$features)
-  save(final_model_genus_no_ls,
-       file = "../data/final_no_ls_genus.RData")
-  save(shap_out_genus_no_ls,
-       file = "../large_files/shap_no_ls_genus.RData")
+  saveRDS(final_model_genus_no_ls,
+       file = "../data/final_no_ls_genus.rds")
+  saveRDS(shap_out_genus_no_ls,
+       file = "../large_files/shap_no_ls_genus.rds")
 } else {
-  load("../data/final_no_ls_genus.RData")
-  load("../large_files/shap_no_ls_genus.RData")
+  final_model_genus_no_ls <- readRDS("../data/final_no_ls_genus.rds")
+  shap_out_genus_no_ls <- readRDS("../large_files/shap_no_ls_genus.rds")
 }
 
 
@@ -324,10 +324,10 @@ if(nested_cv_genus_industrialized_step){
   genus_industrialized_nested_cv_preds_long <- genus_industrialized_nested_cv_preds %>%
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_genus_industrialized <- modelplots(all_results = genus_industrialized_nested_cv_preds_long)
-  save(genus_industrialized_nested_cv_preds,
-       file = "../data/all_nested_cv_genus_industrialized.RData")
+  saveRDS(genus_industrialized_nested_cv_preds,
+       file = "../data/all_nested_cv_genus_industrialized.rds")
 } else {
-  load("../data/all_nested_cv_genus_industrialized.RData")
+  genus_industrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_industrialized.rds")
 }
 toc()
 
@@ -342,13 +342,13 @@ if(final_model_genus_industrialized_step){
   shap_out_genus_industrialized <- get_shap_long(final_model_genus_industrialized$rf1, 
                                         features = "important",
                                         test_data = genus_train_data_industrialized$features)
-  save(final_model_genus_industrialized,
-       file = "../data/final_industrialized_genus.RData")
+  saveRDS(final_model_genus_industrialized,
+       file = "../data/final_industrialized_genus.rds")
   save(shap_out_genus_industrialized,
-       file = "../large_files/shap_industrialized_genus.RData")
+       file = "../large_files/shap_industrialized_genus.rds")
 } else {
-  load("../data/final_industrialized_genus.RData")
-  load("../large_files/shap_industrialized_genus.RData")
+  final_model_genus_industrialized <- readRDS("../data/final_industrialized_genus.rds")
+  shap_out_genus_industrialized <- readRDS("../large_files/shap_industrialized_genus.rds")
 }
 
 
@@ -370,10 +370,10 @@ if(nested_cv_genus_nonindustrialized_step){
   genus_nonindustrialized_nested_cv_preds_long <- genus_nonindustrialized_nested_cv_preds %>%
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_genus_nonindustrialized <- modelplots(all_results = genus_nonindustrialized_nested_cv_preds_long)
-  save(genus_nonindustrialized_nested_cv_preds,
-       file = "../data/all_nested_cv_genus_nonindustrialized.RData")
+  saveRDS(genus_nonindustrialized_nested_cv_preds,
+       file = "../data/all_nested_cv_genus_nonindustrialized.rds")
 } else {
-  load("../data/all_nested_cv_genus_nonindustrialized.RData")
+  genus_nonindustrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_nonindustrialized.rds")
 }
 toc()
 
@@ -387,10 +387,13 @@ if(final_model_genus_nonindustrialized_step){
   shap_out_genus_nonindustrialized <- get_shap_long(final_model_genus_nonindustrialized$rf1, 
                                           features = "important",
                                           test_data = genus_train_data_non_industrialized$features)
-  save(final_model_genus_nonindustrialized, shap_out_genus_nonindustrialized,
-       file = "../data/final_nonindustrialized_genus.RData")
+  saveRDS(final_model_genus_nonindustrialized,
+       file = "../data/final_model_genus_nonindustrialized.rds")
+  saveRDS(shap_out_genus_nonindustrialized,
+       file = "../data/shap_out_genus_nonindustrialized.rds")
 } else {
-  load("../data/final_nonindustrialized_genus.RData")
+  final_model_genus_nonindustrialized <- readRDS("../data/final_model_genus_nonindustrialized.rds")
+  shap_out_genus_nonindustrialized <- readRDS("../data/shap_out_genus_nonindustrialized.rds")
 }
 
 
@@ -404,10 +407,10 @@ if(nested_cv_genus_no_ls_rarefied_step){
                                                prefix = "genus_data_no_ls_rare",
                                                transform = "compositional",
                                                extra_cols = c("Observed", "Shannon")))
-  save(genus_no_ls_nested_rare_h_cv_preds,
-       file = "../data/all_nested_cv_genus_no_ls_rare_h.RData")
+  saveRDS(genus_no_ls_nested_rare_h_cv_preds,
+       file = "../data/all_nested_cv_genus_no_ls_rare_h.rds")
 } else {
-  load("../data/all_nested_cv_genus_no_ls_rare_h.RData")
+  genus_no_ls_nested_rare_h_cv_preds <- readRDS("../data/all_nested_cv_genus_no_ls_rare_h.rds")
 }
 toc()
 
@@ -442,10 +445,10 @@ if(nested_cv_genus_industrialized_rarefied_step){
                                                prefix = "genus_data_industrialized_rare_h",
                                                transform = "compositional",
                                                extra_cols = c("Observed", "Shannon")))
-  save(genus_industrialized_nested_cv_rare_h_preds,
-       file = "../data/all_nested_cv_genus_industrialized_rare_h.RData")
+  saveRDS(genus_industrialized_nested_cv_rare_h_preds,
+       file = "../data/all_nested_cv_genus_industrialized_rare_h.rds")
 } else {
-  load("../data/all_nested_cv_genus_industrialized_rare_h.RData")
+  genus_industrialized_nested_cv_rare_h_preds <- readRDS("../data/all_nested_cv_genus_industrialized_rare_h.rds")
 }
 toc()
 
@@ -481,10 +484,10 @@ if(nested_cv_genus_nonindustrialized_rarefied_step){
                                                prefix = "genus_data_nonindustrialized_rare_h",
                                                transform = "compositional",
                                                extra_cols = c("Observed", "Shannon")))
-    save(genus_nonindustrialized_nested_cv_rare_h_preds,
-       file = "../data/all_nested_cv_genus_nonindustrialized_rare_h.RData")
+  saveRDS(genus_nonindustrialized_nested_cv_rare_h_preds,
+       file = "../data/all_nested_cv_genus_nonindustrialized_rare_h.rds")
 } else {
-  load("../data/all_nested_cv_genus_nonindustrialized_rare_h.RData")
+  genus_nonindustrialized_nested_cv_rare_h_preds <- readRDS("../data/all_nested_cv_genus_nonindustrialized_rare_h.rds")
 }
 toc()
 

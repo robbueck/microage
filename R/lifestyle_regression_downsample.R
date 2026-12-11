@@ -273,9 +273,9 @@ if(resample_genus_sick_step){
   downsampled_genus_preds_sick <- future_map(1:50, ~ run_all(ps = ps_object_genus_raw_healthy_sick, 
                                                              run_importances = F,
                                                              n_run = .x))
-  save(downsampled_genus_preds_sick, file = "../data/inter_intra_lifestyle_genus_downsampled_sick.RData")
+  saveRDS(downsampled_genus_preds_sick, file = "../large_files/inter_intra_lifestyle_genus_downsampled_sick.rds")
 } else {
-  load("../data/inter_intra_lifestyle_genus_downsampled_sick.RData")
+  downsampled_genus_preds_sick <- readRDS(file = "../large_files/inter_intra_lifestyle_genus_downsampled_sick.rds")
 }
 
 get_preds <- function(x) {
@@ -288,9 +288,8 @@ downsampled_genus_df <- lapply(downsampled_genus_preds_sick, get_preds) %>%
             pred_non_industrialized = mean(pred_non_industrialized, na.rm = T),
             pred_combined = mean(pred_combined, na.rm = T),
             .groups = "drop")
-save(downsampled_genus_df, 
-     file = "..//data/downsampled_genus_df.RData")
-
+saveRDS(downsampled_genus_df, 
+     file = "../data/downsampled_genus_df.rds")
 
 # downsampling healthy only #########################################
 # requires lots of memory and time
@@ -298,9 +297,9 @@ tic()
 if(resample_genus_step){
   # permuted_preds_genus <- get_permute_preds(ps = ps_object_genus_raw, blocks = "study")
   downsampled_genus_preds_imps <- future_map(1:50, ~ run_all(ps = ps_object_genus_raw, n_run = .x))
-  save(downsampled_genus_preds_imps, file = "../data/inter_intra_lifestyle_genus_downsampled.RData")
+  saveRDS(downsampled_genus_preds_imps, file = "../large_files/inter_intra_lifestyle_genus_downsampled.rds")
 } else {
-  load("../data/inter_intra_lifestyle_genus_downsampled.RData")
+  downsampled_genus_preds_imps <- readRDS("../large_files/inter_intra_lifestyle_genus_downsampled.rds")
 }
 toc()
 
@@ -322,7 +321,7 @@ lifestyle_lm_down <- lapply(downsampled_genus_preds_imps, get_lm_list_from_list)
 
 
 # default model:
-load("../data/all_nested_cv_genus_no_ls.RData")
+genus_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_no_ls.rds")
 genus_nested_cv_preds_long <- genus_no_ls_nested_cv_preds %>%
   pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
 all_lm_list <- get_lm_list(pred_df = genus_nested_cv_preds_long, grouping = c("study", "lifestyle", "model_name")) %>%
@@ -581,5 +580,7 @@ ggplot(n_imps_n_total, aes(x = counts, y = n_taxa, color = lifestyle)) +
   geom_smooth()
 
 
-save(lifestyle_lm_list, n_imp_fts_per_study,
-     file = "../data/downsampling_data.RData")
+saveRDS(lifestyle_lm_list,
+     file = "../data/lifestyle_lm_list.rds")
+saveRDS(n_imp_fts_per_study,
+     file = "../data/n_imp_fts_per_study.rds")

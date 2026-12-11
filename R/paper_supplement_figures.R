@@ -105,7 +105,8 @@ fixed_colors <- c(Industrialized = "#737125", `non-Industrialized` = "#1A97C8", 
 
 # Figure S2 #####################################################################
 ## A: Prevalence Venn diagram ###########################################
-load("../data/prevalence_lifestyle.RData")
+prevalence_lifestyle_g <- readRDS(file = "../data/prevalence_lifestyle_g.rds")
+prevalence_lifestyle_g_raref <- readRDS(file = "../data/prevalence_lifestyle_g_raref.rds")
 prevalence_lifestyle_g_bin <- prevalence_lifestyle_g %>%
   column_to_rownames("lifestyle") %>%
   t() %>%
@@ -209,7 +210,8 @@ circle_data_raref <- data.frame(
 cowplot::plot_grid(prev_venn, prev_venn_raref)
 
 ## B: Number of features per lifestyle resampled ###########################
-load("../data/downsampling_data.RData")
+lifestyle_lm_list <- readRDS(file = "../data/lifestyle_lm_list.rds")
+n_imp_fts_per_study <- readRDS(file = "../data/n_imp_fts_per_study.rds")
 load("../data/a_div_genus_present.RData")
 
 pvals_unique_per_lifestyle <-  n_ls_specific_taxa %>%
@@ -257,7 +259,10 @@ n_ls_specific_taxa %>% group_by(Lifestyle) %>%
 
 
 ## C: sequencing depth ################
-load("../large_files/all_pcoa_genus_combined.RData")
+pcoa_aitch_genus_1 <- readRDS(file = "../large_files/pcoa_aitch_genus_1.rds")
+top_drivers_1 <- readRDS(file = "../large_files/top_drivers_1.rds")
+pcoa_aitch_genus_rare_h <- readRDS(file = "../large_files/pcoa_aitch_genus_rare_h.rds")
+
 plot_pcoa_data <- pcoa_aitch_genus_1$x %>% data.frame() %>% 
   rownames_to_column(., "run_accession") %>%
   left_join(., meta_df, by = "run_accession") %>%
@@ -719,7 +724,7 @@ add_predictions <- function(data, model) {
 }
 
 ## A: per study performamce ####################
-load("../data/all_nested_cv_genus_no_ls.RData")
+genus_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_no_ls.rds")
 
 (age_prediction_dotplot_study <- genus_no_ls_nested_cv_preds %>% 
     select(age, rf1, study, lifestyle) %>%
@@ -846,7 +851,8 @@ cowplot::save_plot("../figures/figure_S4_combined_supplement.png",
 # Figure S5 Model performance comparisons #######################
 
 ## A: RSME performance ######################
-load("../data/lifestyle_perfomance_genus.RData")
+lifestyle_lm_list_genus <- readRDS(file = "../data/lifestyle_lm_list_genus.rds")
+lifestyle_lm_list_family <- readRDS(file = "../data/lifestyle_lm_list_family.rds")
 lifestyle_lm_list_genus <- lifestyle_lm_list_genus %>%
   mutate(Lifestyle = case_when(lifestyle == "industrialized" ~ "Industrialized",
                                lifestyle == "non_industrialized" ~ "non-Industrialized",
@@ -970,7 +976,7 @@ df_p_val_lifestyle_family <- lifestyle_lm_list_family %>%
 
 
 ## C: rarefaction performance #####################################
-load(file = "../data/lifestyle_perfomance_genus_raref_h.RData")
+lifestyle_lm_list_genus_rare_h <- readRDS(file = "../data/lifestyle_perfomance_genus_raref_h.rds")
 
 lifestyle_lm_list_genus_rare_h <- lifestyle_lm_list_genus_rare_h %>%
   mutate(Lifestyle = case_when(lifestyle == "industrialized" ~ "Industrialized",
@@ -1169,6 +1175,7 @@ cowplot::save_plot("../figures/figure_S5_combined_supplement.png",
 # Figure S6 ####################################################################
 
 load("../large_files/imp_shap_prev.RData")
+combined_importance_prev_lifestyles_genus <- readRDS(file = "../data/imp_prevs.rds")
 ## A: Importance, Prevalence ####################
 imp_prev_ls <- combined_importance_prev_lifestyles_genus %>%
   mutate(model = ifelse(model == "industrialized",
@@ -1372,7 +1379,7 @@ cowplot::save_plot("../figures/figure_S6_combined_supplement.png",
                    fig_6_combined, dpi = 900,
                    bg = "white", base_height = 20, base_width = 12)
 # Fig S7 ############################################
-load("../data/ks_test_res.RData")
+ks_res_all <- readRDS(file = "../data/ks_res_all.rds")
 
 ## A: Single lifestyle taxa prevalence ##################### 
 # Difference in prevalence between lifestyles depending on their importance:
@@ -1520,8 +1527,9 @@ cowplot::save_plot("../figures/figure_S7_combined_supplement.png",
                    bg = "white", base_height = 11, base_width = 14)
 
 # Figure S8: #######################################################################
-load("../large_files/phyloseq_supplement.RData")
-load("../data/prevalences.RData")
+ps_object_genus_comp <- readRDS(file = "../data/ps_object_genus_comp.rds")
+ps_object_genus_raref_comp <- readRDS(file = "../data/ps_object_genus_raref_comp.rds")
+prev_per_month_raref <- readRDS(file = "../data/prev_per_month_raref.rds")
 
 selected_taxa <- c("Staphylococcus", "Faecalibacterium", "Prevotella",
                    "Lactobacillus", "Bifidobacterium")
@@ -1664,7 +1672,13 @@ names(fixed_colors_sick) <- paste0(names(fixed_colors_sick), " healthy")
 fixed_colors_sick <- c(fixed_colors_sick, `non-Industrialized SAM` = "#812B8C", `Industrialized preterm` = "#D9731A")
 
 ## A: Malnourished PCA ################
-load("../data/malnurished_pcoa.RData")
+saveRDS(pcoa_aitch_genus_mal,
+        file = "../data/pcoa_aitch_genus_mal.rds")
+saveRDS(mdat_malnurished_all,
+        file = "../data/mdat_malnurished_all.rds")
+saveRDS(alpha.div_gen_health_mal,
+        file = "../data/alpha.div_gen_health_mal.rds")
+
 explained_var_mal <- ((pcoa_aitch_genus_mal$sdev^2/sum(pcoa_aitch_genus_mal$sdev^2)) * 100) %>%
   round(.,digits = 1)
 mdat_malnurished_pca <- mdat_malnurished_all[rownames(pcoa_aitch_genus_mal$x),] %>%
@@ -1704,7 +1718,12 @@ malnurished_permanova_label <- c("R[Lifestyle]^2 == 0.09*';'~p < 0.001", "~R[Hea
           legend.text = element_text(size = 13, margin = margin(r = 13)),
           legend.title = element_text(size = 13)))
 ## B: Preterm PCA ############################
-load("../data/preterm_pcoa.RData")
+saveRDS(pcoa_aitch_genus_preterm,
+        file = "../data/pcoa_aitch_genus_preterm.rds")
+saveRDS(mdat_preterm_all,
+        file = "../data/mdat_preterm_all.rds")
+saveRDS(alpha.div_gen_health_preterm,
+        file = "../data/alpha.div_gen_health_preterm.rds")
 
 explained_var_pre <- ((pcoa_aitch_genus_preterm$sdev^2/sum(pcoa_aitch_genus_preterm$sdev^2)) * 100) %>%
   round(.,digits = 1)
@@ -1814,7 +1833,8 @@ preterm_permanova_label <- c("R[Lifestyle]^2 == 0.03*';'~p < 0.001", "~R[Health]
 
 
 ## E: Malnourished SHAP complete ############################
-load("../large_files/sick_shap_data.RData")
+shap_mdat_preterm <- readRDS(file = "../large_files/shap_mdat_preterm.rds")
+shap_mdat_mal <- readRDS(file = "../large_files/shap_mdat_mal.rds")
 pvals_svz_mal_age <- shap_mdat_mal %>%
   mutate(age_bin = floor(ceiling(age) / 30)) %>%
   group_by(display_taxon, age_bin) %>%
@@ -1980,7 +2000,8 @@ cowplot::save_plot("../figures/figure_S9_combined_supplement.png",
 
 
 # Fig. 10 ##############################
-load("../data/sick_age_predictions.RData")
+all_preds_combined <- readRDS(file = "../data/all_preds_combined.rds")
+all_preds_combined_preterm <- readRDS(file = "../data/all_preds_combined_preterm.rds")## A: Malnourished only non-industrialized #####################################
 ## A: Malnourished only non-industrialized #####################################
 all_preds_combined_only_bangladesh <- all_preds_combined %>% 
   filter(study %in% c("subramanian_2014", "gehrig_2019"))
@@ -2274,7 +2295,7 @@ cowplot::save_plot("../figures//figure_S10_combined_supplement.png",
 
 # Fig. 11 ##############################
 #downsampled_genus_df
-load("..//data/downsampled_genus_df.RData")
+downsampled_genus_df <- readRDS("../data/downsampled_genus_df.rds")
 fixed_colors_sick <- fixed_colors
 names(fixed_colors_sick) <- paste0(names(fixed_colors_sick), " healthy")
 # fixed_colors_sick <- c(fixed_colors_sick, `non-Industrialized SAM` = "#25ECA7FF", `Industrialized preterm` = "#4147ADFF")

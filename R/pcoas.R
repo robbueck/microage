@@ -564,10 +564,10 @@ if(adonis_genus_step_1){
   fit_adonis_genus_aitch_seq <- adonis2(dist.aitch.genus ~ age + lifestyle + study, # + subject_ID,
                                         data = meta_df, by="terms", na.action = na.omit,
                                         parallel = n_cores)
-  save(fit_adonis_genus_aitch_seq,
-       file = "../data/all_permanova_genus_1.RData")
+  saveRDS(fit_adonis_genus_aitch_seq,
+       file = "../data/all_permanova_genus_1.rds")
 } else {
-  load("../data/all_permanova_genus_1.RData")
+  fit_adonis_genus_aitch_seq <- readRDS("../data/all_permanova_genus_1.rds")
 }
 
 
@@ -579,10 +579,10 @@ if(adonis_genus_step_2){
   fit_adonis_genus_aitch_seq_rare <- adonis2(dist.aitch.genus_rare_h ~ age + lifestyle + study, # + subject_ID,
                                         data = meta_df_rare, by="terms", na.action = na.omit,
                                         parallel = n_cores)
-  save(fit_adonis_genus_aitch_seq_rare,
-       file = "../data/all_permanova_genus_rare_4.RData")
+  saveRDS(fit_adonis_genus_aitch_seq_rare,
+       file = "../data/all_permanova_genus_rare_4.rds")
 } else {
-  load("../data/all_permanova_genus_rare_4.RData")
+  fit_adonis_genus_aitch_seq_rare <- readRDS("../data/all_permanova_genus_rare_4.rds")
 }
 stopCluster(cl)
 
@@ -640,8 +640,12 @@ drivers_df_rare_vh <- pcoa_aitch_genus_rare_vh$rotation %>% as.data.frame() %>%
   mutate(PC1 = PC1,
          PC2 = PC2)
 
-save(pcoa_aitch_genus_1, top_drivers_1, pcoa_aitch_genus_rare_h,
-     file = "../large_files/all_pcoa_genus_combined.RData")
+saveRDS(pcoa_aitch_genus_1,
+     file = "../large_files/pcoa_aitch_genus_1.rds")
+saveRDS(top_drivers_1,
+     file = "../large_files/top_drivers_1.rds")
+saveRDS(pcoa_aitch_genus_rare_h,
+     file = "../large_files/pcoa_aitch_genus_rare_h.rds")
 
 
 
@@ -741,10 +745,10 @@ prevalence_lifestyle_g_raref <- ps_object_genus_raref%>%
   group_by(lifestyle) %>% 
   summarize(across(everything(), ~ mean(.>0.0)))  # get prevalence
 
-
-save(prevalence_lifestyle_g, prevalence_lifestyle_g_raref,
-     file = "../data/prevalence_lifestyle.RData")
-
+saveRDS(prevalence_lifestyle_g,
+     file = "../data/prevalence_lifestyle_g.rds")
+saveRDS(prevalence_lifestyle_g_raref,
+     file = "../data/prevalence_lifestyle_g_raref.rds")
 
 # in both lifestyles:
 prevalence_lifestyle_g %>% select(-lifestyle,) %>%  `>`(0) %>% colSums() %>% sort %>% `==` (2) %>% sum#densityplot()

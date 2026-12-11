@@ -28,13 +28,13 @@ shap_preterms <- F
 pcoa_preterms_step <- F
 set.seed(123)
 # load models ###################
-load("../data/final_no_ls_genus.RData")
-load("../data/all_nested_cv_genus_no_ls.RData")
-load("../data/final_industrialized_genus.RData")
-load("../data/all_nested_cv_genus_industrialized.RData")
-load("../data/final_nonindustrialized_genus.RData")
-load("../data/all_nested_cv_genus_nonindustrialized.RData")
-load("../data/inter_lifestyle_pred_genus.RData")
+final_model_genus_no_ls <- readRDS("../data/final_no_ls_genus.rds")
+genus_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_no_ls.rds")
+final_model_genus_industrialized <- readRDS("../data/final_industrialized_genus.rds")
+genus_industrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_industrialized.rds")
+final_model_genus_nonindustrialized <- readRDS("../data/final_model_genus_nonindustrialized.rds")
+genus_nonindustrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_genus_nonindustrialized.rds")
+lifestyle_predictions_genus <- readRDS("../data/inter_lifestyle_pred_genus.rds")
 
 combined_gehrig <- readRDS("../data/genus_data_no_ls_gehrig_2019.rds")
 combined_sub <- readRDS("../data/genus_data_no_ls_subramanian_2014.rds")
@@ -42,6 +42,8 @@ non_industrialized_gehrig <- readRDS("../data/genus_data_nonindustrialized_gehri
 non_industrialized_sub <- readRDS("../data/genus_data_nonindustrialized_subramanian_2014.rds")
 # shap-values
 load("../large_files/imp_shap_prev.RData")
+combined_importance_prev_lifestyles_genus <- readRDS(file = "../data/imp_prevs.rds")
+
 shap_vals_combined <- bind_rows(shap_model_noindustrialized %>% mutate(model = "non-Industrialized"), 
                                 shap_model_industrialized %>% mutate(model = "Industrialized"))
 
@@ -278,10 +280,19 @@ if(pcoa_mal_step) {
                                         by="terms", na.action = na.omit,
                                             parallel = 10)
   
-  save(pcoa_aitch_genus_mal, mdat_malnurished_all, fit_adonis_genus_aitch_mal, alpha.div_gen_health_mal,
-       file = "../data/malnurished_pcoa.RData")
+  saveRDS(pcoa_aitch_genus_mal,
+       file = "../data/pcoa_aitch_genus_mal.rds")
+  saveRDS(mdat_malnurished_all,
+       file = "../data/mdat_malnurished_all.rds")
+  saveRDS(fit_adonis_genus_aitch_mal,
+       file = "../data/fit_adonis_genus_aitch_mal.rds")
+  saveRDS(alpha.div_gen_health_mal,
+       file = "../data/alpha.div_gen_health_mal.rds")
 } else {
-  load("../data/malnurished_pcoa.RData")
+  pcoa_aitch_genus_mal <- readRDS(file = "../data/pcoa_aitch_genus_mal.rds")
+  mdat_malnurished_all <- readRDS(file = "../data/mdat_malnurished_all.rds")
+  fit_adonis_genus_aitch_mal <- readRDS(file = "../data/fit_adonis_genus_aitch_mal.rds")
+  alpha.div_gen_health_mal <- readRDS(file = "../data/alpha.div_gen_health_mal.rds")
 }
 explained_var_mal <- ((pcoa_aitch_genus_mal$sdev^2/sum(pcoa_aitch_genus_mal$sdev^2)) * 100) %>%
   round(.,digits = 1)
@@ -400,10 +411,13 @@ if(shap_malnurished_step) {
                                     normalize_ab_values = F) %>%
     mutate(model = "non-Industrialized")
   
-  save(shap_res_industrialized, shap_res_nonindustrialized,
-       file = "../large_files//malnurished_shap_res.RData")
+  saveRDS(shap_res_industrialized,
+       file = "../large_files//shap_res_industrialized.rds")
+  saveRDS(shap_res_nonindustrialized,
+       file = "../large_files//shap_res_nonindustrialized.rds")
 } else {
-  load("../large_files/malnurished_shap_res.RData")
+  shap_res_industrialized <- readRDS(file = "../large_files//shap_res_industrialized.rds")
+  shap_res_nonindustrialized <- readRDS(file = "../large_files//shap_res_nonindustrialized.rds")
 }
 print("Finished malnurished SHAP step")
 # combine shap values:
@@ -638,7 +652,8 @@ ggplot(all_preds_combined_preterm,
              show.legend = FALSE) +
   theme_classic()
 
-save(all_preds_combined, all_preds_combined_preterm, file = "../data/sick_age_predictions.RData")
+saveRDS(all_preds_combined, file = "../data/all_preds_combined.rds")
+saveRDS(all_preds_combined_preterm, file = "../data/all_preds_combined_preterm.rds")
 
 
 ## PCoA ########################
@@ -675,10 +690,19 @@ if(pcoa_preterms_step) {
                                         data = mdat_preterm_all[names(dist.aitch.genus_preterm),], by="terms", na.action = na.omit,
                                         parallel = 10)
   
-  save(pcoa_aitch_genus_preterm, mdat_preterm_all, fit_adonis_genus_aitch_preterm, alpha.div_gen_health_preterm,
-       file = "../data/preterm_pcoa.RData")
+  saveRDS(pcoa_aitch_genus_preterm,
+       file = "../data/pcoa_aitch_genus_preterm.rds")
+  saveRDS(mdat_preterm_all,
+       file = "../data/mdat_preterm_all.rds")
+  saveRDS(fit_adonis_genus_aitch_preterm,
+       file = "../data/fit_adonis_genus_aitch_preterm.rds")
+  saveRDS(alpha.div_gen_health_preterm,
+       file = "../data/alpha.div_gen_health_preterm.rds")
 } else {
-  load("../data/preterm_pcoa.RData")
+  pcoa_aitch_genus_preterm <- readRDS(file = "../data/pcoa_aitch_genus_preterm.rds")
+  mdat_preterm_all <- readRDS(file = "../data/mdat_preterm_all.rds")
+  fit_adonis_genus_aitch_preterm <- readRDS(file = "../data/fit_adonis_genus_aitch_preterm.rds")
+  alpha.div_gen_health_preterm <- readRDS(file = "../data/alpha.div_gen_health_preterm.rds")
 }
 
 explained_var_pre <- ((pcoa_aitch_genus_preterm$sdev^2/sum(pcoa_aitch_genus_preterm$sdev^2)) * 100) %>%
@@ -738,10 +762,16 @@ if(shap_preterms) {
                                           intersect(., unique(shap_vals_combined$taxon)),
                                         normalize_ab_values = F) %>%
     mutate(model = "non-Industrialized")
-  save(shap_res_combined_preterm, shap_res_industrialized_preterm, shap_res_nonindustrialized_preterm,
-       file = "../large_files/preterm_shap_res.RData")
+  saveRDS(shap_res_combined_preterm,
+       file = "../large_files/shap_res_combined_preterm.rds")
+  saveRDS(shap_res_industrialized_preterm,
+       file = "../large_files/shap_res_industrialized_preterm.rds")
+  saveRDS(shap_res_nonindustrialized_preterm,
+       file = "../large_files/shap_res_nonindustrialized_preterm.rds")
 } else {
-  load("../large_files/preterm_shap_res.RData")
+  shap_res_combined_preterm <- readRDS(file = "../large_files/shap_res_combined_preterm.rds")
+  shap_res_industrialized_preterm <- readRDS(file = "../large_files/shap_res_industrialized_preterm.rds")
+  shap_res_nonindustrialized_preterm <- readRDS(file = "../large_files/shap_res_nonindustrialized_preterm.rds")
 }
 print("Finished preterm SHAP step")
 
@@ -905,4 +935,8 @@ shap_mdat_preterm %>%
   facet_wrap(~display_taxon) +
   theme_classic()
 
-save(shap_mdat_preterm, shap_mdat_mal, file = "../large_files/sick_shap_data.RData")
+saveRDS(shap_mdat_preterm, file = "../large_files/shap_mdat_preterm.rds")
+saveRDS(shap_mdat_mal, file = "../large_files/shap_mdat_mal.rds")
+
+
+
