@@ -29,7 +29,7 @@ fixed_colors <- c(Industrialized = "#737125", `non-Industrialized` = "#1A97C8", 
 
 # Figure 1: Methods ############################################################
 ## studies map #####################
-load("../data/a_div_genus_present.RData")
+load("../large_files/a_div_genus_present.RData")
 
 hdi_data <- read.table("../data/hdi_data.txt",
                        sep = "\t", col.names = c("region", "hdi")) 
@@ -404,7 +404,7 @@ plot_data_no_raman <- genus_no_ls_nested_cv_preds %>%
 
 
 ## B: Lifestyle performance #######################
-lifestyle_lm_list_genus <- readRDS(file = "../data/lifestyle_lm_list_genus.rds")
+lifestyle_lm_list_genus <- readRDS(file = "../large_files/lifestyle_lm_list_genus.rds")
 
 lifestyle_lm_list_genus <- lifestyle_lm_list_genus %>%
   mutate(Lifestyle = case_when(lifestyle == "industrialized" ~ "Industrialized",
@@ -492,7 +492,7 @@ cowplot::save_plot("../figures/figure_3_combined.pdf",
 # Figure 4 ####################################################################
 
 load("../large_files/imp_shap_prev.RData")
-combined_importance_prev_lifestyles_genus <- readRDS(file = "../data/imp_prevs.rds")
+combined_importance_prev_lifestyles_genus <- readRDS(file = "../large_files/imp_prevs.rds")
 # select interesting Taxa:
 interesting_taxa <- combined_importance_prev_lifestyles_genus %>%
   filter(!is.na(importance)) %>%
@@ -856,7 +856,7 @@ class(diff_shap_cors) <- c("ggExtraPlot", class(diff_shap_cors))
 
 
 ## Prevalences ########################
-prev_per_month <- readRDS(file = "../data/prev_per_month.rds")
+prev_per_month <- readRDS(file = "../large_files/prev_per_month.rds")
 
 selected_taxa <- c(selected_taxa) # Bacteroides "Atopobium", "Clostridium.sensu.stricto.1", "Collinsella"
 

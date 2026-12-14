@@ -78,7 +78,7 @@ future::plan(multisession, workers = ceiling(n_cores/2))
 
 
 # family data without lifestyle ################################################
-ps_object_family_raw <- readRDS("../data/all_phyloseq_rf_filter_family.rds") %>%
+ps_object_family_raw <- readRDS("../large_files/all_phyloseq_rf_filter_family.rds") %>%
   subset_samples(., age <= 730 & age > 1) 
 
 studies_all <- unique(ps_object_family_raw@sam_data$study)
@@ -94,9 +94,9 @@ if(nested_cv_family_no_ls_step){
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_no_ls <- modelplots(all_results = family_no_ls_nested_cv_preds_long)
   saveRDS(family_no_ls_nested_cv_preds,
-       file = "../data/all_nested_cv_family_no_ls.rds")
+       file = "../large_files/all_nested_cv_family_no_ls.rds")
 } else {
-  family_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_family_no_ls.rds")
+  family_no_ls_nested_cv_preds <- readRDS("../large_files/all_nested_cv_family_no_ls.rds")
 }
 toc()
 
@@ -127,9 +127,9 @@ if(nested_cv_family_industrialized_step){
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_industrialized <- modelplots(all_results = family_industrialized_nested_cv_preds_long)
   saveRDS(family_industrialized_nested_cv_preds,
-       file = "../data/all_nested_cv_family_industrialized.rds")
+       file = "../large_files/all_nested_cv_family_industrialized.rds")
 } else {
-  family_industrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_family_industrialized.rds")
+  family_industrialized_nested_cv_preds <- readRDS("../large_files/all_nested_cv_family_industrialized.rds")
 }
 toc()
 
@@ -161,9 +161,9 @@ if(nested_cv_family_nonindustrialized_step){
     pivot_longer(cols = c("rf1", "lasso"), names_to = "model_name", values_to = "pred" )
   ps_nested_cv_nonindustrialized <- modelplots(all_results = family_nonindustrialized_nested_cv_preds_long)
   saveRDS(family_nonindustrialized_nested_cv_preds,
-       file = "../data/all_nested_cv_family_nonindustrialized.rds")
+       file = "../large_files/all_nested_cv_family_nonindustrialized.rds")
 } else {
-  family_nonindustrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_family_nonindustrialized.rds")
+  family_nonindustrialized_nested_cv_preds <- readRDS("../large_files/all_nested_cv_family_nonindustrialized.rds")
 }
 toc()
 
@@ -390,10 +390,10 @@ if(final_model_genus_nonindustrialized_step){
   saveRDS(final_model_genus_nonindustrialized,
        file = "../data/final_model_genus_nonindustrialized.rds")
   saveRDS(shap_out_genus_nonindustrialized,
-       file = "../data/shap_out_genus_nonindustrialized.rds")
+       file = "../large_files/shap_out_genus_nonindustrialized.rds")
 } else {
   final_model_genus_nonindustrialized <- readRDS("../data/final_model_genus_nonindustrialized.rds")
-  shap_out_genus_nonindustrialized <- readRDS("../data/shap_out_genus_nonindustrialized.rds")
+  shap_out_genus_nonindustrialized <- readRDS("../large_files/shap_out_genus_nonindustrialized.rds")
 }
 
 

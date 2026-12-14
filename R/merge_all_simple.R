@@ -104,12 +104,12 @@ if(merging_step){
                                              simple_merge = T)
   saveRDS(final_ps_genus, paste0("../data/", merged_set, "_phyloseq_raw_genus.rds"))
   saveRDS(final_ps_144_genus, paste0("../data/", merged_set, "_phyloseq_raw_genus_144.rds"))
-  saveRDS(final_ps_family, paste0("../data/", merged_set, "_phyloseq_raw_family.rds"))
+  saveRDS(final_ps_family, paste0("../large_files/", merged_set, "_phyloseq_raw_family.rds"))
   saveRDS(final_ps_class, paste0("../data/", merged_set, "_phyloseq_raw_class.rds"))
 } else {
   final_ps_genus <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_genus.rds"))
   final_ps_144_genus <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_genus_144.rds"))
-  final_ps_family <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_family.rds"))
+  final_ps_family <- readRDS(paste0("../large_files/", merged_set, "_phyloseq_raw_family.rds"))
   final_ps_class <- readRDS(paste0("../data/", merged_set, "_phyloseq_raw_class.rds"))
 }
 # final_ps_class@sam_data <- final_ps_class@sam_data %>%

@@ -42,7 +42,7 @@ non_industrialized_gehrig <- readRDS("../data/genus_data_nonindustrialized_gehri
 non_industrialized_sub <- readRDS("../data/genus_data_nonindustrialized_subramanian_2014.rds")
 # shap-values
 load("../large_files/imp_shap_prev.RData")
-combined_importance_prev_lifestyles_genus <- readRDS(file = "../data/imp_prevs.rds")
+combined_importance_prev_lifestyles_genus <- readRDS(file = "../large_files/imp_prevs.rds")
 
 shap_vals_combined <- bind_rows(shap_model_noindustrialized %>% mutate(model = "non-Industrialized"), 
                                 shap_model_industrialized %>% mutate(model = "Industrialized"))
@@ -281,18 +281,18 @@ if(pcoa_mal_step) {
                                             parallel = 10)
   
   saveRDS(pcoa_aitch_genus_mal,
-       file = "../data/pcoa_aitch_genus_mal.rds")
+       file = "../large_files/pcoa_aitch_genus_mal.rds")
   saveRDS(mdat_malnurished_all,
        file = "../data/mdat_malnurished_all.rds")
   saveRDS(fit_adonis_genus_aitch_mal,
-       file = "../data/fit_adonis_genus_aitch_mal.rds")
+       file = "../large_files/fit_adonis_genus_aitch_mal.rds")
   saveRDS(alpha.div_gen_health_mal,
-       file = "../data/alpha.div_gen_health_mal.rds")
+       file = "../large_files/alpha.div_gen_health_mal.rds")
 } else {
-  pcoa_aitch_genus_mal <- readRDS(file = "../data/pcoa_aitch_genus_mal.rds")
+  pcoa_aitch_genus_mal <- readRDS(file = "../large_files/pcoa_aitch_genus_mal.rds")
   mdat_malnurished_all <- readRDS(file = "../data/mdat_malnurished_all.rds")
-  fit_adonis_genus_aitch_mal <- readRDS(file = "../data/fit_adonis_genus_aitch_mal.rds")
-  alpha.div_gen_health_mal <- readRDS(file = "../data/alpha.div_gen_health_mal.rds")
+  fit_adonis_genus_aitch_mal <- readRDS(file = "../large_files/fit_adonis_genus_aitch_mal.rds")
+  alpha.div_gen_health_mal <- readRDS(file = "../large_files/alpha.div_gen_health_mal.rds")
 }
 explained_var_mal <- ((pcoa_aitch_genus_mal$sdev^2/sum(pcoa_aitch_genus_mal$sdev^2)) * 100) %>%
   round(.,digits = 1)
@@ -691,18 +691,18 @@ if(pcoa_preterms_step) {
                                         parallel = 10)
   
   saveRDS(pcoa_aitch_genus_preterm,
-       file = "../data/pcoa_aitch_genus_preterm.rds")
+       file = "../large_files/pcoa_aitch_genus_preterm.rds")
   saveRDS(mdat_preterm_all,
        file = "../data/mdat_preterm_all.rds")
   saveRDS(fit_adonis_genus_aitch_preterm,
-       file = "../data/fit_adonis_genus_aitch_preterm.rds")
+       file = "../large_files/fit_adonis_genus_aitch_preterm.rds")
   saveRDS(alpha.div_gen_health_preterm,
-       file = "../data/alpha.div_gen_health_preterm.rds")
+       file = "../large_files/alpha.div_gen_health_preterm.rds")
 } else {
   pcoa_aitch_genus_preterm <- readRDS(file = "../data/pcoa_aitch_genus_preterm.rds")
   mdat_preterm_all <- readRDS(file = "../data/mdat_preterm_all.rds")
-  fit_adonis_genus_aitch_preterm <- readRDS(file = "../data/fit_adonis_genus_aitch_preterm.rds")
-  alpha.div_gen_health_preterm <- readRDS(file = "../data/alpha.div_gen_health_preterm.rds")
+  fit_adonis_genus_aitch_preterm <- readRDS(file = "../large_files/fit_adonis_genus_aitch_preterm.rds")
+  alpha.div_gen_health_preterm <- readRDS(file = "../large_files/alpha.div_gen_health_preterm.rds")
 }
 
 explained_var_pre <- ((pcoa_aitch_genus_preterm$sdev^2/sum(pcoa_aitch_genus_preterm$sdev^2)) * 100) %>%

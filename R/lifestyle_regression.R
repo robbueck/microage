@@ -151,7 +151,7 @@ ggplot(lifestyle_lm_list_genus, aes(x=lifestyle, y = R2)) +
   ylim(0,NA)
 
 # family model #############################################
-ps_object_family_raw <- readRDS("../data/all_phyloseq_rf_filter_family.rds") %>%
+ps_object_family_raw <- readRDS("../large_files/all_phyloseq_rf_filter_family.rds") %>%
   subset_samples(., age <= 730 & age > 1) 
 
 print("family data industrialized datasets")
@@ -160,13 +160,13 @@ if(dataset_nested_cv_family_step){
   lifestyle_predictions_family <- c("industrialized", "non_industrialized") %>% 
     future_map_dfr(~ get_predictions_lifestyle(. ,ps = ps_object_family_raw))
   saveRDS(lifestyle_predictions_family,
-       file = "../data/inter_lifestyle_pred_family.rds")
+       file = "../large_files/inter_lifestyle_pred_family.rds")
 } else {
-  lifestyle_predictions_family <- readRDS("../data/inter_lifestyle_pred_family.rds")
+  lifestyle_predictions_family <- readRDS("../large_files/inter_lifestyle_pred_family.rds")
 }
 toc()
 # compare with prediction from same lifestyle:
-family_industrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_family_industrialized.rds")
+family_industrialized_nested_cv_preds <- readRDS("../large_files/all_nested_cv_family_industrialized.rds")
 family_industrialized_nested_cv_preds_long <- family_industrialized_nested_cv_preds %>%
   pivot_longer(cols = c("rf1"), names_to = "model_name", values_to = "pred" ) %>%
   mutate(training_set = "industrialized")
@@ -176,7 +176,7 @@ industrialized_lm_list_family <- get_lm_list(pred_df = family_industrialized_nes
   filter(model_name == "rf1") %>%
   mutate(training_set = "industrialized")
 
-family_nonindustrialized_nested_cv_preds <- readRDS("../data/all_nested_cv_family_nonindustrialized.rds")
+family_nonindustrialized_nested_cv_preds <- readRDS("../large_files/all_nested_cv_family_nonindustrialized.rds")
 family_nonindustrialized_nested_cv_preds_long <- family_nonindustrialized_nested_cv_preds %>%
   pivot_longer(cols = c("rf1"), names_to = "model_name", values_to = "pred" ) %>%
   mutate(training_set = "non_industrialized")
@@ -186,7 +186,7 @@ nonindustrialized_lm_list_family <- get_lm_list(pred_df = family_nonindustrializ
   mutate(training_set = "non_industrialized")
 
 # load combined model:
-family_no_ls_nested_cv_preds <- readRDS("../data/all_nested_cv_family_no_ls.rds")
+family_no_ls_nested_cv_preds <- readRDS("../large_files/all_nested_cv_family_no_ls.rds")
 family_nested_cv_preds_long <- family_no_ls_nested_cv_preds %>%
   pivot_longer(cols = c("rf1"), names_to = "model_name", values_to = "pred" ) %>%
   mutate(training_set = "combined")
@@ -235,9 +235,9 @@ ggplot(lifestyle_lm_list_family, aes(x=lifestyle, y = R2)) +
   ylim(0,NA)
 
 saveRDS(lifestyle_lm_list_genus,
-     file = "../data/lifestyle_lm_list_genus.rds")
+     file = "../large_files/lifestyle_lm_list_genus.rds")
 saveRDS(lifestyle_lm_list_family,
-     file = "../data/lifestyle_lm_list_family.rds")
+     file = "../large_files/lifestyle_lm_list_family.rds")
 
 
 ## comparison predictions genus vs family level #############################
@@ -420,7 +420,7 @@ combined_importance_prev_lifestyles_genus %>%
     show.legend = F)
 
   saveRDS(combined_importance_prev_lifestyles_genus, 
-     file = "../data/imp_prevs.rds")
+     file = "../large_files/imp_prevs.rds")
   
 
 ## shap analysis genus ################################################################
@@ -523,8 +523,8 @@ if(ks_step) {
                                    function(x) ks_test_per_model(merged_shap_models %>% 
                                                                    filter(model == "non_industrialized"), x))
   save(model_res_shap_ab, test_ks_industrialized, test_ks_noindustrialized, 
-       file = "../data/ks_test_shap_res.RData")
-} else {load("../data/ks_test_shap_res.RData")}
+       file = "../large_files/ks_test_shap_res.RData")
+} else {load("../large_files/ks_test_shap_res.RData")}
 
 
 between_taxa_comp <- bind_rows(test_ks_industrialized %>% mutate(model = "industrialized",
@@ -546,7 +546,7 @@ ggplot(ks_res_all, aes(x = D_ks, color = comparison)) +
   geom_density() +
   theme_classic()
 
-saveRDS(ks_res_all, file = "../data/ks_res_all.rds")
+saveRDS(ks_res_all, file = "../large_files/ks_res_all.rds")
 
 
 # combine shap and feature importance:
@@ -676,4 +676,4 @@ lifestyle_lm_list_genus_rare_h <- lifestyle_lm_list_genus_rare_h %>%
          lifestyle = factor(lifestyle, levels = c("industrialized", "non_industrialized")))
 
 saveRDS(lifestyle_lm_list_genus_rare_h,
-     file = "../data/lifestyle_perfomance_genus_raref_h.rds")
+     file = "../large_files/lifestyle_perfomance_genus_raref_h.rds")

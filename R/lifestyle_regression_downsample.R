@@ -289,7 +289,7 @@ downsampled_genus_df <- lapply(downsampled_genus_preds_sick, get_preds) %>%
             pred_combined = mean(pred_combined, na.rm = T),
             .groups = "drop")
 saveRDS(downsampled_genus_df, 
-     file = "../data/downsampled_genus_df.rds")
+     file = "../large_files/downsampled_genus_df.rds")
 
 # downsampling healthy only #########################################
 # requires lots of memory and time
@@ -581,6 +581,6 @@ ggplot(n_imps_n_total, aes(x = counts, y = n_taxa, color = lifestyle)) +
 
 
 saveRDS(lifestyle_lm_list,
-     file = "../data/lifestyle_lm_list.rds")
+     file = "../large_files/lifestyle_lm_list.rds")
 saveRDS(n_imp_fts_per_study,
-     file = "../data/n_imp_fts_per_study.rds")
+     file = "../large_files/n_imp_fts_per_study.rds")

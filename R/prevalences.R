@@ -82,8 +82,8 @@ prev_per_month_raref <- abundance_long_raref %>%
   ungroup()
 
 
-saveRDS(prev_per_month, file = "../data/prev_per_month.rds")
-saveRDS(prev_per_month_raref, file = "../data/prev_per_month_raref.rds")
+saveRDS(prev_per_month, file = "../large_files/prev_per_month.rds")
+saveRDS(prev_per_month_raref, file = "../large_files/prev_per_month_raref.rds")
 saveRDS(ps_object_genus_comp, file = "../data/ps_object_genus_comp.rds")
 saveRDS(ps_object_genus_raref_comp, file = "../data/ps_object_genus_raref_comp.rds")
 

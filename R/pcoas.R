@@ -494,7 +494,7 @@ save(meta_df, alpha_div_sliding_window, alpha_div_sliding_window_no_raman,
      n_taxa_industrialized_subjects_rarefy, n_taxa_non_industrialized_subjects_rarefy,
      n_taxa_industrialized_samples_rarefy, n_taxa_non_industrialized_samples_rarefy,
      n_ls_specific_taxa,
-     file = "../data/a_div_genus_present.RData")
+     file = "../large_files/a_div_genus_present.RData")
 
 
 # beta div genus #####################################################################
@@ -565,9 +565,9 @@ if(adonis_genus_step_1){
                                         data = meta_df, by="terms", na.action = na.omit,
                                         parallel = n_cores)
   saveRDS(fit_adonis_genus_aitch_seq,
-       file = "../data/all_permanova_genus_1.rds")
+       file = "../large_files/all_permanova_genus_1.rds")
 } else {
-  fit_adonis_genus_aitch_seq <- readRDS("../data/all_permanova_genus_1.rds")
+  fit_adonis_genus_aitch_seq <- readRDS("../large_files/all_permanova_genus_1.rds")
 }
 
 
@@ -580,9 +580,9 @@ if(adonis_genus_step_2){
                                         data = meta_df_rare, by="terms", na.action = na.omit,
                                         parallel = n_cores)
   saveRDS(fit_adonis_genus_aitch_seq_rare,
-       file = "../data/all_permanova_genus_rare_4.rds")
+       file = "../large_files/all_permanova_genus_rare_4.rds")
 } else {
-  fit_adonis_genus_aitch_seq_rare <- readRDS("../data/all_permanova_genus_rare_4.rds")
+  fit_adonis_genus_aitch_seq_rare <- readRDS("../large_files/all_permanova_genus_rare_4.rds")
 }
 stopCluster(cl)
 
@@ -746,9 +746,9 @@ prevalence_lifestyle_g_raref <- ps_object_genus_raref%>%
   summarize(across(everything(), ~ mean(.>0.0)))  # get prevalence
 
 saveRDS(prevalence_lifestyle_g,
-     file = "../data/prevalence_lifestyle_g.rds")
+     file = "../large_files/prevalence_lifestyle_g.rds")
 saveRDS(prevalence_lifestyle_g_raref,
-     file = "../data/prevalence_lifestyle_g_raref.rds")
+     file = "../large_files/prevalence_lifestyle_g_raref.rds")
 
 # in both lifestyles:
 prevalence_lifestyle_g %>% select(-lifestyle,) %>%  `>`(0) %>% colSums() %>% sort %>% `==` (2) %>% sum#densityplot()
