@@ -56,7 +56,5 @@ shap_res_combined <- get_shap_long(final_model_genus_industrialized$rf1,
 ```
 
 # Comments
-- I didn't upload all models, further models can either be trained with `all_regression_nested_cv.R`, or contact me, then I can share them
-- I will set up a zenodo repository in the next weeks to also share the combined and a preterm specific model.
-- Some intermediate files are too large to be uploaded here, but can be shared on request.
-- Work in progress: models for updated SILVA taxonomy v144 and shotgun data processed by metaphlan/motus.
+- some data files are too large for github, will share them through zenodo soon
+- I'll also share additional models for 16S data using SILVA v144, a preterm-specific model and models for shotgun data processed with metaphlan and motus3 soon
